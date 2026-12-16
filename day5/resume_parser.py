@@ -1,4 +1,3 @@
-
 import os
 import time
 import json
@@ -8,35 +7,24 @@ from groq import Groq
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
 from docx import Document
-
 # ==============================
 # API SETUP
 # ==============================
-
 load_dotenv()
-
 my_api_key = os.getenv("GROQ_API_KEY")
-
 if not my_api_key:
     raise ValueError("GROQ_API_KEY is missing in .env file")
-
 client = Groq(api_key=my_api_key)
 model = "openai/gpt-oss-120b"
-
-
 # ==============================
 # JOB DESCRIPTION
 # ==============================
-
 job_description = """
 PASTE YOUR COMPLETE AMAZON SDE-I JOB DESCRIPTION HERE
 """
-
-
 # ==============================
 # PYDANTIC MODELS
 # ==============================
-
 class JobD(BaseModel):
     role: str
     required_skills: list[str] = Field(default_factory=list)
@@ -100,7 +88,6 @@ def get_json_response(messages):
 
     return json.loads(raw_output)
 
-
 # ==============================
 # PARSE JOB DESCRIPTION
 # ==============================
@@ -156,7 +143,6 @@ def parse_resume(resume_text):
     Return ONLY JSON matching this schema:
 
     {Resume.model_json_schema()}
-
     Rules:
     1. Do not invent information.
     2. Missing values should be null.
@@ -164,16 +150,12 @@ def parse_resume(resume_text):
     4. Include internships inside experiences.
     5. Extract projects and certifications.
     """
-
     messages = [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": resume_text}
     ]
-
     data = get_json_response(messages)
-
     return Resume(**data)
-
 
 # ==============================
 # COMPARE RESUME WITH JOB
@@ -391,7 +373,6 @@ def main():
         print("\nName:", candidate["name"])
         print("Score:", candidate["score"], "%")
         print("Details:", candidate["details"])
-
     # ==============================
     # LOWEST 2 CANDIDATES
     # ==============================
